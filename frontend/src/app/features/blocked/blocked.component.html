@@ -1,0 +1,69 @@
+<section class="page">
+  <mat-card class="panel-strong state-panel error-panel">
+    <mat-card-content>
+      <mat-icon>lock</mat-icon>
+      <div>
+        <h1>Access blocked</h1>
+        @if (canContactSupport) {
+          <p>
+            Access to this system is blocked by reason:
+            <strong>{{ reason }}</strong>. Contact support to request a review.
+          </p>
+          <button mat-flat-button color="primary" type="button" (click)="showSupportForm = !showSupportForm">
+            <mat-icon>support_agent</mat-icon>
+            Contact support
+          </button>
+        } @else {
+          <p>
+            Access to this system is blocked by reason:
+            <strong>{{ reason }}</strong>. Contact the owner or administrator of your account.
+          </p>
+        }
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  @if (openedTicket) {
+    <mat-card class="panel-strong state-panel">
+      <mat-card-content>
+        <mat-icon>task_alt</mat-icon>
+        <div>
+          <h2>{{ successMessage }}</h2>
+          <p>
+            Your support ticket was created and will be answered within 24 business hours.
+          </p>
+          <p class="muted">
+            Ticket <span class="mono">{{ openedTicket.id }}</span> · Status {{ openedTicket.status }}
+          </p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  }
+
+  @if (showSupportForm && canContactSupport) {
+    <mat-card class="panel-strong">
+      <mat-card-header>
+        <mat-card-title>Support ticket</mat-card-title>
+        <mat-card-subtitle>This request will be visible in the Root panel.</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <form [formGroup]="form" (ngSubmit)="submitTicket()">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Subject</mat-label>
+            <input matInput formControlName="subject">
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Message</mat-label>
+            <textarea matInput rows="4" formControlName="message"></textarea>
+          </mat-form-field>
+          @if (errorMessage) {
+            <p class="error-panel">{{ errorMessage }}</p>
+          }
+          <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid || isSaving">
+            {{ isSaving ? 'Sending...' : 'Open ticket' }}
+          </button>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  }
+</section>

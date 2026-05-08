@@ -1,0 +1,65 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">Root support</span>
+      <h1>Support tickets</h1>
+      <p class="muted">Handle access requests sent by blocked client accounts.</p>
+    </div>
+    <a mat-button routerLink="/root/clients">Clients</a>
+  </header>
+
+  <mat-card class="panel-strong">
+    <mat-card-header>
+      <mat-card-title>Tickets</mat-card-title>
+      <mat-card-subtitle>Newest requests first.</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      @if (tickets$ | async; as tickets) {
+        <div class="table-wrap">
+          <table mat-table [dataSource]="tickets">
+            <ng-container matColumnDef="client">
+              <th mat-header-cell *matHeaderCellDef>Client</th>
+              <td mat-cell *matCellDef="let ticket">
+                <strong>{{ ticket.clientAccount?.legalName }}</strong>
+                <div class="muted mono">{{ ticket.clientAccount?.publicIdentifier }}</div>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="ticket">
+              <th mat-header-cell *matHeaderCellDef>Ticket</th>
+              <td mat-cell *matCellDef="let ticket">
+                <strong>{{ ticket.subject }}</strong>
+                <div class="muted">{{ ticket.message }}</div>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="openedBy">
+              <th mat-header-cell *matHeaderCellDef>Opened by</th>
+              <td mat-cell *matCellDef="let ticket">
+                {{ ticket.openedBy?.email }}
+                <div class="muted">{{ ticket.openedBy?.role }}</div>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Status</th>
+              <td mat-cell *matCellDef="let ticket">
+                <span class="badge" [ngClass]="statusClass(ticket.status)">{{ ticket.status }}</span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="createdAt">
+              <th mat-header-cell *matHeaderCellDef>Created</th>
+              <td mat-cell *matCellDef="let ticket">{{ ticket.createdAt | date:'medium' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef>Actions</th>
+              <td mat-cell *matCellDef="let ticket">
+                <button mat-button type="button" (click)="setStatus(ticket, 'IN_PROGRESS')">In progress</button>
+                <button mat-button type="button" (click)="setStatus(ticket, 'RESOLVED')">Resolve</button>
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="columns"></tr>
+            <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+          </table>
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
+</section>

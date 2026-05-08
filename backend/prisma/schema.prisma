@@ -1,0 +1,175 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MonitorMethod {
+  GET
+}
+
+enum CheckStatus {
+  UP
+  DOWN
+}
+
+enum UserRole {
+  OWNER
+  ADMINISTRATOR
+  DEVELOPER
+}
+
+enum ClientAccountStatus {
+  ACTIVE
+  BLOCKED
+}
+
+enum SupportTicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+}
+
+enum AuditAction {
+  CLIENT_CREATED
+  CLIENT_BLOCKED
+  CLIENT_UNBLOCKED
+  USER_CREATED
+  USER_ROLE_CHANGED
+  USER_DISABLED
+}
+
+model ClientAccount {
+  id               String              @id @default(cuid())
+  publicIdentifier String              @unique
+  legalName        String
+  document         String
+  status           ClientAccountStatus @default(ACTIVE)
+  blockedReason    String?
+  blockedAt        DateTime?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  users            User[]
+  monitors         Monitor[]
+  alertEvents      AlertEvent[]
+  supportTickets   SupportTicket[]
+  auditLogs        AuditLog[]
+
+  @@index([status])
+}
+
+model User {
+  id              String        @id @default(cuid())
+  clientAccountId String
+  email           String        @unique
+  name            String
+  passwordHash    String
+  role            UserRole      @default(OWNER)
+  mustChangePassword Boolean    @default(false)
+  isActive        Boolean       @default(true)
+  invitedById     String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  clientAccount   ClientAccount @relation(fields: [clientAccountId], references: [id], onDelete: Cascade)
+  invitedBy       User?         @relation("UserInvites", fields: [invitedById], references: [id], onDelete: SetNull)
+  invitedUsers    User[]        @relation("UserInvites")
+  createdMonitors Monitor[]     @relation("MonitorCreatedBy")
+  alertEvents     AlertEvent[]
+  supportTickets  SupportTicket[]
+
+  @@index([clientAccountId, role])
+  @@index([clientAccountId, isActive])
+}
+
+model Monitor {
+  id                 String        @id @default(cuid())
+  clientAccountId    String
+  createdByUserId    String?
+  name               String
+  url                String
+  method             MonitorMethod @default(GET)
+  expectedStatusCode Int           @default(200)
+  intervalMinutes    Int           @default(5)
+  timeoutSeconds     Int           @default(10)
+  isActive           Boolean       @default(true)
+  nextCheckAt        DateTime?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+  clientAccount      ClientAccount @relation(fields: [clientAccountId], references: [id], onDelete: Cascade)
+  createdBy          User?         @relation("MonitorCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  checks             CheckResult[]
+  alertEvents        AlertEvent[]
+
+  @@index([clientAccountId])
+  @@index([isActive, nextCheckAt])
+}
+
+model CheckResult {
+  id             String      @id @default(cuid())
+  monitorId      String
+  status         CheckStatus
+  httpStatusCode Int?
+  latencyMs      Int?
+  errorMessage   String?
+  checkedAt      DateTime    @default(now())
+  monitor        Monitor     @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+
+  @@index([monitorId, checkedAt])
+}
+
+model AlertEvent {
+  id              String        @id @default(cuid())
+  clientAccountId String
+  userId          String?
+  monitorId       String
+  message         String
+  createdAt       DateTime      @default(now())
+  clientAccount   ClientAccount @relation(fields: [clientAccountId], references: [id], onDelete: Cascade)
+  user            User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  monitor         Monitor       @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+
+  @@index([clientAccountId, createdAt])
+  @@index([monitorId, createdAt])
+}
+
+model RootUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model SupportTicket {
+  id              String              @id @default(cuid())
+  clientAccountId String
+  openedByUserId  String
+  subject         String
+  message         String
+  status          SupportTicketStatus @default(OPEN)
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  clientAccount   ClientAccount       @relation(fields: [clientAccountId], references: [id], onDelete: Cascade)
+  openedBy        User                @relation(fields: [openedByUserId], references: [id], onDelete: Cascade)
+
+  @@index([clientAccountId, status])
+  @@index([status, createdAt])
+}
+
+model AuditLog {
+  id              String        @id @default(cuid())
+  clientAccountId String?
+  actorUserId     String?
+  actorRootUserId String?
+  action          AuditAction
+  details         String?
+  createdAt       DateTime      @default(now())
+  clientAccount   ClientAccount? @relation(fields: [clientAccountId], references: [id], onDelete: SetNull)
+
+  @@index([clientAccountId, createdAt])
+  @@index([action, createdAt])
+}

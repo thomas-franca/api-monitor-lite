@@ -1,0 +1,142 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">Access management</span>
+      <h1>Users</h1>
+      <p class="muted">Manage the team that shares this monitor workspace.</p>
+    </div>
+  </header>
+
+  <div class="grid cols-3">
+    <mat-card class="metric">
+      <mat-card-content>
+        Client
+        <strong class="mono">{{ clientIdentifier }}</strong>
+        <small>{{ clientName }}</small>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <div class="grid cols-2">
+    <mat-card class="panel-strong">
+      <mat-card-header>
+        <mat-card-title>New user</mat-card-title>
+        <mat-card-subtitle>Temporary password is shown once after creation.</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <form [formGroup]="form" (ngSubmit)="createUser()">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Name</mat-label>
+            <input matInput formControlName="name">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Email</mat-label>
+            <input matInput type="email" formControlName="email">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Repeat email</mat-label>
+            <input matInput type="email" formControlName="repeatEmail">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Role</mat-label>
+            <mat-select formControlName="role">
+              @for (role of roles; track role) {
+                <mat-option [value]="role">{{ role }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          @if (submitError) {
+            <p class="error-panel">{{ submitError }}</p>
+          }
+
+          @if (temporaryPassword) {
+            <p class="badge success">Temporary password: <span class="mono">{{ temporaryPassword }}</span></p>
+          }
+
+          <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid || isSaving">
+            <mat-icon>person_add</mat-icon>
+            {{ isSaving ? 'Creating...' : 'Create user' }}
+          </button>
+        </form>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="runbook-card">
+      <mat-card-header>
+        <mat-card-title>Role rules</mat-card-title>
+        <mat-card-subtitle>Simple permissions for a shared technical workspace.</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="runbook-step"><span>1</span><p>Owner has full access to account, users and monitors.</p></div>
+        <div class="runbook-step"><span>2</span><p>Administrator manages users and monitors, except Owner access.</p></div>
+        <div class="runbook-step"><span>3</span><p>Developer can create and pause monitors, but cannot delete or manage users.</p></div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <mat-card class="panel-strong">
+    <mat-card-header>
+      <mat-card-title>Team members</mat-card-title>
+      <mat-card-subtitle>Disabled users keep their audit trail but cannot sign in.</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      @if (users$ | async; as users) {
+        <div class="table-wrap">
+          <table mat-table [dataSource]="users">
+            <ng-container matColumnDef="name">
+              <th mat-header-cell *matHeaderCellDef>User</th>
+              <td mat-cell *matCellDef="let user">
+                <strong>{{ user.name }}</strong>
+                <div class="muted">{{ user.email }}</div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="role">
+              <th mat-header-cell *matHeaderCellDef>Role</th>
+              <td mat-cell *matCellDef="let user">
+                <span class="badge info">{{ user.role }}</span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Status</th>
+              <td mat-cell *matCellDef="let user">
+                <span class="badge" [class.success]="user.isActive" [class.error]="!user.isActive">
+                  {{ user.isActive ? 'ACTIVE' : 'DISABLED' }}
+                </span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="createdAt">
+              <th mat-header-cell *matHeaderCellDef>Created</th>
+              <td mat-cell *matCellDef="let user">{{ user.createdAt | date:'mediumDate' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef>Actions</th>
+              <td mat-cell *matCellDef="let user">
+                <div class="action-row">
+                  @if (canChange(user)) {
+                    <button mat-button type="button" (click)="setRole(user, user.role === 'DEVELOPER' ? 'ADMINISTRATOR' : 'DEVELOPER')">
+                      {{ user.role === 'DEVELOPER' ? 'Make admin' : 'Make developer' }}
+                    </button>
+                    <button mat-icon-button aria-label="Disable user" (click)="disableUser(user)">
+                      <mat-icon>block</mat-icon>
+                    </button>
+                  }
+                </div>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="columns"></tr>
+            <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+          </table>
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
+</section>

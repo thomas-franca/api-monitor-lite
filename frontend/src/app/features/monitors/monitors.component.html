@@ -1,0 +1,164 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">Endpoint registry</span>
+      <h1>Monitors</h1>
+      <p class="muted">Register HTTP endpoints and control their check schedule from one compact surface.</p>
+    </div>
+  </header>
+
+  <div class="grid cols-2">
+    <mat-card class="panel-strong">
+      <mat-card-header>
+        <mat-card-title>New monitor</mat-card-title>
+        <mat-card-subtitle>GET checks only in this MVP</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <form [formGroup]="form" (ngSubmit)="createMonitor()" class="monitor-form">
+          <mat-form-field appearance="outline">
+            <mat-label>Name</mat-label>
+            <input matInput formControlName="name" placeholder="Production API">
+            <mat-error>Name must have at least 2 characters.</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>URL</mat-label>
+            <input matInput formControlName="url" placeholder="https://example.com/health">
+            <mat-error>Use a complete HTTP or HTTPS URL.</mat-error>
+          </mat-form-field>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Expected</mat-label>
+              <input matInput type="number" formControlName="expectedStatusCode">
+              <mat-error>Use a status from 100 to 599.</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Interval min</mat-label>
+              <input matInput type="number" formControlName="intervalMinutes">
+              <mat-error>Use 1 to 1440 minutes.</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Timeout sec</mat-label>
+              <input matInput type="number" formControlName="timeoutSeconds">
+              <mat-error>Use 1 to 60 seconds.</mat-error>
+            </mat-form-field>
+          </div>
+
+          @if (submitError) {
+            <p class="form-error">{{ submitError }}</p>
+          }
+
+          <div class="form-footer">
+            <mat-checkbox formControlName="isActive">Active schedule</mat-checkbox>
+            <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid || isSaving">
+              <mat-icon>add</mat-icon>
+              {{ isSaving ? 'Saving...' : 'Create monitor' }}
+            </button>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="runbook-card">
+      <mat-card-header>
+        <mat-card-title>Runbook logic</mat-card-title>
+        <mat-card-subtitle>Simple enough for the MVP, explicit enough for interviews</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="runbook-step">
+          <span>1</span>
+          <p>Active monitors are picked when their next scheduled check is due.</p>
+        </div>
+        <div class="runbook-step">
+          <span>2</span>
+          <p>A check is UP only when the HTTP response equals the expected status.</p>
+        </div>
+        <div class="runbook-step">
+          <span>3</span>
+          <p>Two consecutive DOWN checks create a persisted alert event.</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <mat-card class="panel-strong">
+    <mat-card-header>
+      <mat-card-title>Registered endpoints</mat-card-title>
+      <mat-card-subtitle>Use icon actions to run, pause, resume or delete a monitor.</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      @if (monitors$ | async; as monitors) {
+        @if (monitors.length) {
+          <div class="table-wrap">
+            <table mat-table [dataSource]="monitors">
+              <ng-container matColumnDef="name">
+                <th mat-header-cell *matHeaderCellDef>Name</th>
+                <td mat-cell *matCellDef="let monitor">
+                  <a class="strong-link" [routerLink]="['/monitors', monitor.id]">{{ monitor.name }}</a>
+                  <div class="muted">Expected {{ monitor.expectedStatusCode }}</div>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="url">
+                <th mat-header-cell *matHeaderCellDef>URL</th>
+                <td mat-cell *matCellDef="let monitor" class="mono url-cell">{{ monitor.url }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef>Status</th>
+                <td mat-cell *matCellDef="let monitor">
+                  @if (monitor.checks?.[0]; as check) {
+                    <span class="badge" [class.success]="check.status === 'UP'" [class.error]="check.status === 'DOWN'">
+                      {{ check.status }}
+                    </span>
+                  } @else {
+                    <span class="badge neutral">Pending</span>
+                  }
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="interval">
+                <th mat-header-cell *matHeaderCellDef>Interval</th>
+                <td mat-cell *matCellDef="let monitor">
+                  <span class="mono">{{ monitor.intervalMinutes }}m</span>
+                  <div class="muted">{{ monitor.isActive ? 'Scheduled' : 'Paused' }}</div>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>Actions</th>
+                <td mat-cell *matCellDef="let monitor">
+                  <div class="action-row">
+                    <button mat-icon-button matTooltip="Run check now" aria-label="Run check" (click)="runCheck(monitor)">
+                      <mat-icon>play_arrow</mat-icon>
+                    </button>
+                    <button mat-icon-button matTooltip="Pause or resume schedule" aria-label="Toggle monitor" (click)="toggleActive(monitor)">
+                      <mat-icon>{{ monitor.isActive ? 'pause' : 'play_circle' }}</mat-icon>
+                    </button>
+                    @if (canDeleteMonitors) {
+                      <button mat-icon-button matTooltip="Delete monitor" aria-label="Delete monitor" (click)="deleteMonitor(monitor)">
+                        <mat-icon>delete</mat-icon>
+                      </button>
+                    }
+                  </div>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="columns"></tr>
+              <tr mat-row *matRowDef="let row; columns: columns;"></tr>
+            </table>
+          </div>
+        } @else {
+          <div class="empty-state">
+            <mat-icon>monitor_heart</mat-icon>
+            <strong>No monitors yet</strong>
+            <span>Create your first endpoint above and run a manual check.</span>
+          </div>
+        }
+      }
+    </mat-card-content>
+  </mat-card>
+</section>

@@ -1,0 +1,34 @@
+<mat-toolbar class="topbar">
+  <a routerLink="/" class="brand" aria-label="API Monitor Lite home">
+    <img src="assets/api-monitor-lite-mark.png" alt="">
+    <span class="brand-name">
+      <span>API Monitor</span>
+      <span>Lite</span>
+    </span>
+  </a>
+
+  @if (user$ | async; as user) {
+    <nav>
+      <a mat-button routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        Dashboard
+      </a>
+      <a mat-button routerLink="/monitors" routerLinkActive="active">Monitors</a>
+      <a mat-button routerLink="/alerts" routerLinkActive="active">Alerts</a>
+      @if (canManageUsers()) {
+        <a mat-button routerLink="/users" routerLinkActive="active">Users</a>
+      }
+    </nav>
+
+    <div class="account">
+      <span class="avatar">{{ user.name.charAt(0) }}</span>
+      <span>{{ user.name }}</span>
+      <button mat-icon-button aria-label="Log out" (click)="logout()">
+        <mat-icon>logout</mat-icon>
+      </button>
+    </div>
+  }
+</mat-toolbar>
+
+<main>
+  <router-outlet />
+</main>

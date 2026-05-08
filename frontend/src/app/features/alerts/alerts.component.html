@@ -1,0 +1,41 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">Incident trail</span>
+      <h1>Alerts</h1>
+      <p class="muted">Simulated incidents created after repeated monitor failures, ready for review.</p>
+    </div>
+  </header>
+
+  <mat-card class="panel-strong">
+    <mat-card-header>
+      <mat-card-title>Alert events</mat-card-title>
+      <mat-card-subtitle>Newest first</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      @if (alerts$ | async; as alerts) {
+        @if (alerts.length) {
+          <div class="alert-list">
+            @for (alert of alerts; track alert.id) {
+              <a class="alert-row" [routerLink]="['/monitors', alert.monitor.id]">
+                <span class="badge error">Alert</span>
+                <div>
+                  <strong>{{ alert.monitor.name }}</strong>
+                  <p>{{ alert.message }}</p>
+                  <span class="muted mono">{{ alert.monitor.url }}</span>
+                </div>
+                <time>{{ alert.createdAt | date:'medium' }}</time>
+              </a>
+            }
+          </div>
+        } @else {
+          <div class="empty-state">
+            <mat-icon>verified</mat-icon>
+            <strong>No alerts yet</strong>
+            <span>Two consecutive failed checks will create an event here.</span>
+          </div>
+        }
+      }
+    </mat-card-content>
+  </mat-card>
+</section>

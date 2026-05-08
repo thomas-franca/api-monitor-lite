@@ -1,0 +1,60 @@
+<svg width="96" height="96" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title">
+  <title id="title">API Monitor Lite mark</title>
+  <defs>
+    <radialGradient id="panelGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(28 18) rotate(53) scale(86 92)">
+      <stop stop-color="#102B50"/>
+      <stop offset="0.42" stop-color="#06182D"/>
+      <stop offset="1" stop-color="#020A18"/>
+    </radialGradient>
+    <linearGradient id="blueDot" x1="18" y1="10" x2="34" y2="27" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#28C7FF"/>
+      <stop offset="1" stop-color="#0A8CF0"/>
+    </linearGradient>
+    <linearGradient id="cyanDot" x1="32" y1="10" x2="49" y2="27" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#31D7FF"/>
+      <stop offset="1" stop-color="#09A7EA"/>
+    </linearGradient>
+    <linearGradient id="greenDot" x1="48" y1="11" x2="63" y2="26" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#30D95B"/>
+      <stop offset="1" stop-color="#08A63D"/>
+    </linearGradient>
+    <linearGradient id="pulse" x1="14" y1="51" x2="83" y2="51" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1FBFFF"/>
+      <stop offset="0.55" stop-color="#12AEF6"/>
+      <stop offset="1" stop-color="#179DF1"/>
+    </linearGradient>
+    <linearGradient id="grayBar" x1="15" y1="78" x2="60" y2="78" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#B8BDC5"/>
+      <stop offset="1" stop-color="#47515F"/>
+    </linearGradient>
+    <linearGradient id="greenBar" x1="64" y1="78" x2="85" y2="78" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#18C651"/>
+      <stop offset="1" stop-color="#0AA43E"/>
+    </linearGradient>
+    <filter id="shadow" x="0" y="0" width="96" height="96" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#071225" flood-opacity="0.28"/>
+    </filter>
+    <filter id="innerGlow" x="6" y="6" width="84" height="84" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#1D7DFF" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#shadow)">
+    <rect x="6" y="6" width="84" height="84" rx="18" fill="url(#panelGlow)"/>
+    <rect x="6.6" y="6.6" width="82.8" height="82.8" rx="17.4" stroke="#0C1F3D" stroke-opacity="0.9" stroke-width="1.2"/>
+  </g>
+
+  <circle cx="22.5" cy="18.8" r="5.2" fill="url(#blueDot)"/>
+  <circle cx="36.5" cy="18.8" r="5.2" fill="url(#cyanDot)"/>
+  <circle cx="51" cy="18.8" r="5.2" fill="url(#greenDot)"/>
+
+  <g filter="url(#innerGlow)">
+    <path d="M16 49.5V33.5C16 27.7 20.7 23 26.5 23H69.5C75.3 23 80 27.7 80 33.5V49.5" stroke="white" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M16 51.3H38.2L47.2 31.6L57.5 69.2L66.2 51.3H80" stroke="url(#pulse)" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <path d="M16 51.3H38.2" stroke="#24C7FF" stroke-width="8.5" stroke-linecap="round"/>
+  <path d="M16.5 77.5H31.5" stroke="url(#grayBar)" stroke-width="6.4" stroke-linecap="round" opacity="0.85"/>
+  <path d="M40.5 77.5H55.5" stroke="url(#grayBar)" stroke-width="6.4" stroke-linecap="round" opacity="0.65"/>
+  <path d="M64.5 77.5H80" stroke="url(#greenBar)" stroke-width="6.4" stroke-linecap="round"/>
+</svg>
